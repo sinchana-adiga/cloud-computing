@@ -1,0 +1,793 @@
+Absolutely bro 😄 Since Ubuntu 24.04 LTS is already installed, let's get your machine 100% workshop-ready, step by step.
+
+I'll follow the workshop document you pasted and add a few verification commands after each section so you know whether everything worked.
+
+Important: Don't randomly run everything at once. Do it section by section. If any command gives an error, stop there and send me the error.
+
+🚀 Part 1 — Update Ubuntu
+
+Open Terminal (Ctrl + Alt + T) and run:
+
+sudo apt update
+
+
+Then:
+
+sudo apt upgrade -y
+
+
+Enter your Ubuntu password when asked.
+
+Now install a few basic tools we'll need:
+
+sudo apt install -y curl ca-certificates xclip openssh-client
+
+🐍 Part 2 — Check Python 3 and pip3
+
+Your workshop requires Python 3 and pip3.
+
+Check Python:
+
+python3 --version
+
+
+You should see something like:
+
+Python 3.12.x
+
+
+Now check pip:
+
+pip3 --version
+
+
+If pip3 is not found, install it:
+
+sudo apt install -y python3-pip
+
+
+Then check again:
+
+pip3 --version
+
+✅ Your machine should now have:
+Python 3.x
+pip 25.x / similar
+
+🔧 Part 3 — Install Git
+
+Run:
+
+sudo apt update
+
+
+Then:
+
+sudo apt install -y git
+
+
+Verify:
+
+git --version
+
+
+You should get something like:
+
+git version 2.43.x
+
+👤 Part 4 — Configure Git
+
+This is important because your commits need to have your name and email.
+
+Use the same email associated with your GitHub account:
+
+git config --global user.name "Your Name"
+
+
+Example:
+
+git config --global user.name "Rahul"
+
+
+Then:
+
+git config --global user.email "your-email@example.com"
+
+
+For example:
+
+git config --global user.email "rahul@gmail.com"
+
+
+Check:
+
+git config --global --list
+
+
+You should see:
+
+user.name=Rahul
+user.email=rahul@gmail.com
+
+🔐 Part 5 — Set up GitHub SSH
+
+This is one of the important parts of your workshop.
+
+SSH allows your Ubuntu machine to communicate with GitHub without repeatedly entering your GitHub password. GitHub recommends Ed25519 SSH keys for this purpose. 
+G
+GitHub Docs
++1
+
+Step 5.1 — Check whether you already have an SSH key
+
+Run:
+
+ls -al ~/.ssh
+
+
+Look for:
+
+id_ed25519
+id_ed25519.pub
+
+If you already have those:
+
+Don't generate another key yet. Tell me what you see.
+
+If you don't have them:
+
+Continue.
+
+🔑 Part 6 — Generate SSH key
+
+Run:
+
+ssh-keygen -t ed25519 -C "your-github-email@example.com"
+
+
+Replace the email with your GitHub email.
+
+For example:
+
+ssh-keygen -t ed25519 -C "rahul@gmail.com"
+
+
+You'll see:
+
+Enter a file in which to save the key (/home/yourname/.ssh/id_ed25519):
+
+
+👉 Press Enter.
+
+Then:
+
+Enter passphrase (empty for no passphrase):
+
+
+You can enter a passphrase for better security, or press Enter if your workshop instructions don't require one.
+
+Then it asks:
+
+Enter same passphrase again:
+
+
+Enter it again if you chose one.
+
+You should eventually see something indicating the key was saved.
+
+🔑 Part 7 — Start SSH agent
+
+Run:
+
+eval "$(ssh-agent -s)"
+
+
+You should get something similar to:
+
+Agent pid 1234
+
+
+Now add your key:
+
+ssh-add ~/.ssh/id_ed25519
+
+
+GitHub's Linux instructions use ssh-agent and ssh-add for this setup. 
+G
+GitHub Docs
+
+📋 Part 8 — Copy your SSH public key
+
+First install xclip if you haven't:
+
+sudo apt install -y xclip
+
+
+Then:
+
+xclip -sel clip < ~/.ssh/id_ed25519.pub
+
+
+Important: You copy the .pub file.
+
+❌ Never give anyone:
+
+~/.ssh/id_ed25519
+
+
+That is your private key.
+
+The file you copy to GitHub is:
+
+~/.ssh/id_ed25519.pub
+
+🌐 Part 9 — Add SSH key to GitHub
+
+Go to GitHub in your browser.
+
+Open:
+
+GitHub → Profile picture → Settings → SSH and GPG keys → New SSH key
+
+GitHub's current instructions follow this same process. 
+G
+GitHub Docs
+
+For the title, something like:
+
+Ubuntu Workshop
+
+
+For the key:
+
+👉 Paste what you copied using:
+
+xclip -sel clip < ~/.ssh/id_ed25519.pub
+
+
+Then click:
+
+Add SSH key
+
+🧪 Part 10 — Test GitHub SSH
+
+Back in Ubuntu Terminal:
+
+ssh -T git@github.com
+
+
+The first time, you may see:
+
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+
+
+Type:
+
+yes
+
+
+If everything is correct, you'll get a message saying you've successfully authenticated with GitHub.
+
+🎉 That means your Ubuntu → GitHub SSH connection works.
+
+📁 Part 11 — Create WORKSHOP directory
+
+Your workshop specifically asks for a WORKSHOP directory.
+
+Run:
+
+mkdir -p ~/WORKSHOP
+
+
+Check it:
+
+ls -la ~
+
+
+You should see:
+
+WORKSHOP
+
+
+Now enter it:
+
+cd ~/WORKSHOP
+
+
+Verify where you are:
+
+pwd
+
+
+You should get something similar to:
+
+/home/yourusername/WORKSHOP
+
+🐙 Part 12 — GitHub Fork
+
+Now we need the actual workshop repository.
+
+Go to the workshop's GitHub repository in your browser.
+
+You'll see a button:
+
+Fork
+
+Click:
+
+Fork → Create fork
+
+This creates your own copy of the workshop repository under your GitHub account.
+
+⚠️ Important
+
+Don't clone the instructor's repository if the instructions specifically say:
+
+Fork the current repository
+
+You should clone your fork.
+
+📥 Part 13 — Clone your fork
+
+After creating the fork:
+
+Open your fork
+Click Code
+Select SSH
+Copy the SSH URL
+
+It will look roughly like:
+
+git@github.com:YOUR_USERNAME/REPOSITORY_NAME.git
+
+
+Now make sure you're inside:
+
+cd ~/WORKSHOP
+
+
+Then clone:
+
+git clone git@github.com:YOUR_USERNAME/REPOSITORY_NAME.git
+
+
+Obviously replace that with the URL you copied.
+
+For example:
+
+git clone git@github.com:rahul/workshop.git
+
+
+Then:
+
+cd REPOSITORY_NAME
+
+
+Check:
+
+git status
+
+
+You should see something like:
+
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+
+🎉 Your Git setup is basically ready.
+
+🐳 Part 14 — Install Docker
+
+This is the biggest section.
+
+The workshop asks for Docker Engine, not necessarily Docker Desktop. For Ubuntu 24.04, Docker officially supports installing Docker Engine through its apt repository. 
+D
+Docker Documentation
+
+First, check whether Docker is already installed:
+
+docker --version
+
+
+If you get:
+
+Command 'docker' not found
+
+
+continue below.
+
+Step 14.1 — Remove conflicting Docker packages
+
+Run:
+
+sudo apt remove -y docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc
+
+
+If Ubuntu says some packages aren't installed, that's okay.
+
+Docker itself recommends removing conflicting packages before installing the official Docker Engine packages. 
+D
+Docker Documentation
+
+🔑 Step 15 — Add Docker's official repository
+
+Run these one at a time.
+
+1. Update packages
+sudo apt update
+
+2. Install prerequisites
+sudo apt install -y ca-certificates curl
+
+3. Create Docker keyring directory
+sudo install -m 0755 -d /etc/apt/keyrings
+
+4. Download Docker's GPG key
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+
+5. Set permissions
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+6. Add Docker repository
+
+Copy/paste this whole command:
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+
+Then:
+
+sudo apt update
+
+
+These steps follow Docker's official Ubuntu installation method. 
+D
+Docker Documentation
+
+📦 Part 16 — Install Docker Engine
+
+Run:
+
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+
+Notice something important:
+
+We're installing:
+
+docker-ce
+docker-ce-cli
+containerd.io
+docker-buildx-plugin
+docker-compose-plugin
+
+
+The official Docker package installation includes the Compose plugin. 
+D
+Docker Documentation
+
+🧪 Part 17 — Verify Docker
+
+Run:
+
+docker --version
+
+
+Then:
+
+sudo systemctl status docker
+
+
+You should see:
+
+active (running)
+
+
+Press:
+
+q
+
+
+to exit the status screen.
+
+🐳 Part 18 — Test Docker
+
+Run:
+
+sudo docker run hello-world
+
+
+Docker will download the hello-world image and run it.
+
+If you see a message containing:
+
+Hello from Docker!
+
+
+🎉 Docker works.
+
+🚫 Part 19 — Make Docker work WITHOUT sudo
+
+Your workshop specifically asks for:
+
+Configure Docker to run without sudo
+
+Right now you may have to type:
+
+sudo docker ps
+
+
+We want:
+
+docker ps
+
+
+Docker documents this as adding your Linux user to the docker group. 
+D
+Docker Documentation
+
+Run:
+
+sudo groupadd docker
+
+
+If it says:
+
+group 'docker' already exists
+
+
+that's completely fine.
+
+Now:
+
+sudo usermod -aG docker $USER
+
+
+Then you need to log out and log back in.
+
+The easiest option:
+
+reboot
+
+
+Your Ubuntu machine will restart.
+
+🧪 Part 20 — Test Docker without sudo
+
+After Ubuntu starts again, open Terminal.
+
+Run:
+
+docker run hello-world
+
+
+Notice:
+
+❌ Before:
+sudo docker run hello-world
+
+✅ Now:
+docker run hello-world
+
+
+If it works, you're good.
+
+You can also test:
+
+docker ps
+
+
+You should not get a permission error.
+
+🧩 Part 21 — Check Docker Compose
+
+Your workshop needs Docker Compose.
+
+Run:
+
+docker compose version
+
+
+You should see something similar to:
+
+Docker Compose version v2.x.x
+
+
+The workshop example says v2.30.3, but you don't need that exact version. A current v2 release is fine unless your instructor explicitly requires a particular version.
+
+Since we installed:
+
+docker-compose-plugin
+
+
+Compose should already be available.
+
+Docker's current Ubuntu installation package includes the Compose plugin. 
+D
+Docker Documentation
+
+🐘 Part 22 — Download PostgreSQL Docker image
+
+Your workshop specifically asks for:
+
+postgres:16-alpine
+
+
+Run:
+
+docker pull postgres:16-alpine
+
+
+Wait for it to finish downloading.
+
+Then:
+
+docker images
+
+
+You should see something containing:
+
+postgres
+16-alpine
+
+🧪 Part 23 — Test PostgreSQL image
+
+Run exactly:
+
+docker run --rm -ti postgres:16-alpine psql -V
+
+
+You should get something similar to:
+
+psql (PostgreSQL) 16.x
+
+
+🎉 PostgreSQL Docker image is ready.
+
+💻 Part 24 — Install VS Code
+
+You need VS Code for the workshop.
+
+On Ubuntu, one easy method is:
+
+sudo snap install code --classic
+
+
+After installation, launch it:
+
+code
+
+
+If VS Code opens, you're good.
+
+🐳 Part 25 — Install Docker extension in VS Code
+
+Open VS Code.
+
+On the left side, click:
+
+Extensions
+
+Or press:
+
+Ctrl + Shift + X
+
+
+Search:
+
+Docker
+
+
+Install the Docker extension from Microsoft.
+
+After installation, you should see a Docker icon in the VS Code sidebar.
+
+🔍 Part 26 — Final verification
+
+Now let's check everything.
+
+Run these commands one by one:
+
+Ubuntu
+lsb_release -a
+
+
+You should see Ubuntu 24.04.
+
+Python
+python3 --version
+
+pip
+pip3 --version
+
+Git
+git --version
+
+Git configuration
+git config --global --list
+
+SSH
+ssh -T git@github.com
+
+Docker
+docker --version
+
+Docker Compose
+docker compose version
+
+Docker test
+docker run hello-world
+
+PostgreSQL image
+docker images
+
+
+You should see:
+
+postgres    16-alpine
+
+PostgreSQL test
+docker run --rm -ti postgres:16-alpine psql -V
+
+Docker permissions
+docker ps
+
+
+This should work without sudo.
+
+✅ Your workshop checklist
+
+By tonight, you want this entire checklist to be green:
+
+☑ Ubuntu 24.04 LTS
+☑ Python 3
+☑ pip3
+☑ Git
+☑ Git username configured
+☑ Git email configured
+☑ GitHub account
+☑ SSH key generated
+☑ SSH key added to GitHub
+☑ GitHub SSH connection tested
+☑ ~/WORKSHOP created
+☑ Workshop repository forked
+☑ Your fork cloned into ~/WORKSHOP
+☑ Docker Engine installed
+☑ Docker works without sudo
+☑ Docker Compose installed
+☑ docker compose version works
+☑ postgres:16-alpine downloaded
+☑ PostgreSQL image tested
+☑ VS Code installed
+☑ Docker VS Code extension installed
+
+The order I'd personally do it
+
+Right now, don't worry about Docker concepts or Git commands yet. Just get the environment ready in this order:
+
+1. Python/pip check
+2. Git installation + configuration
+3. GitHub SSH setup
+4. Fork + clone workshop repository
+5. Docker installation
+6. Docker non-sudo configuration
+7. Docker Compose
+8. PostgreSQL image
+9. VS Code + Docker extension
+10. Final verification
+
+I've checked the Docker and GitHub SSH instructions against their current official documentation, so the commands above are appropriate for Ubuntu 24.04. 
+D
+Docker Documentation
++2
+
+Start with Part 1 and Part 2. If you want, you can literally send me the output after each section (especially if you hit an error), and I'll walk you through the setup command-by-command until the whole workshop environment is ready.
+
+G
+D
+Sources
